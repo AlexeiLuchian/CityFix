@@ -1,0 +1,284 @@
+<div class="landing-layout">
+  <div class="main-wrapper" [class.blurred]="showRegisterModal()">
+    <div class="hero-section">
+      <div class="hero-content">
+        <div class="logo">
+          <mat-icon>location_city</mat-icon>
+          <span>CityFix</span>
+        </div>
+
+        <h1 class="main-title">
+          Report city issues.<br />
+          <span class="highlight">Track them to<br />resolution.</span>
+        </h1>
+
+        <p class="description">
+          CityFix empowers residents to photograph, document, and follow public infrastructure
+          problems - potholes, broken lights, illegal dumping, and more - through to resolution.
+        </p>
+
+        <div class="features-list">
+          <span class="feature"><mat-icon>map</mat-icon> Report with location</span>
+          <span class="feature"><mat-icon>photo_camera</mat-icon> Attach photos </span>
+          <span class="feature"><mat-icon>notifications</mat-icon> Track status updates</span>
+        </div>
+
+        <div class="stats-container">
+          <div class="stat-box">
+            <h3>20</h3>
+            <p>Reports filed</p>
+          </div>
+          <div class="stat-box">
+            <h3>10</h3>
+            <p>Issues resolved</p>
+          </div>
+          <div class="stat-box">
+            <h3>20+</h3>
+            <p>Active residents</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-section">
+      <div class="form-container">
+        <h2>Sign in to your account</h2>
+        <p class="subtitle">Welcome back. Enter your credentials to continue.</p>
+
+        <form #loginForm="ngForm" (ngSubmit)="onSignIn()" class="login-form" novalidate>
+          <div class="input-group">
+            <label for="email">Email address</label>
+            <mat-form-field appearance="outline" class="full-width">
+              <input
+                matInput
+                id="email"
+                type="email"
+                name="email"
+                [(ngModel)]="loginData.email"
+                #loginEmailModel="ngModel"
+                placeholder="you@cityfix.app"
+                email
+                required
+              />
+            </mat-form-field>
+
+            <span
+              class="field-error"
+              *ngIf="loginEmailModel.invalid && (loginEmailModel.touched || loginForm.submitted)"
+            >
+              <span *ngIf="loginEmailModel.errors?.['required']">Email is required.</span>
+              <span *ngIf="loginEmailModel.errors?.['email']">Invalid email format.</span>
+            </span>
+            <span class="field-error" *ngIf="loginErrors().email">{{ loginErrors().email }}</span>
+          </div>
+
+          <div class="input-group">
+            <div class="password-header">
+              <label for="password">Password</label>
+              <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <input
+                matInput
+                id="password"
+                [type]="showLoginPassword() ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="loginData.password"
+                #loginPasswordModel="ngModel"
+                placeholder="••••••••"
+                required
+              />
+
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="toggleLoginPasswordVisibility()"
+              >
+                <mat-icon>{{ showLoginPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <!-- Validare live pentru Parolă -->
+            <span
+              class="field-error"
+              *ngIf="
+                loginPasswordModel.invalid && (loginPasswordModel.touched || loginForm.submitted)
+              "
+            >
+              <span *ngIf="loginPasswordModel.errors?.['required']">Password is required.</span>
+            </span>
+            <span class="field-error" *ngIf="loginErrors().password">{{
+              loginErrors().password
+            }}</span>
+          </div>
+
+          <div class="error-box" *ngIf="errorMessage()">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            class="full-width sign-in-btn"
+            [disabled]="loginForm.invalid || isLoading()"
+          >
+            {{ isLoading() ? 'Signing in...' : 'Sign in' }}
+          </button>
+
+          <div class="create-account-section">
+            <p>Don't have an account?</p>
+            <button mat-stroked-button type="button" class="full-width" (click)="onCreateAccount()">
+              Create account
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showRegisterModal()">
+    <div class="modal-card">
+      <h2>Create your account</h2>
+      <p class="subtitle">Join the community to start reporting issues.</p>
+
+      <div class="error-box" *ngIf="registerErrorMessage()">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ registerErrorMessage() }}</span>
+      </div>
+
+      <form #registerForm="ngForm" (ngSubmit)="onRegisterDone()" novalidate>
+        <div class="input-group">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Username</mat-label>
+            <input
+              matInput
+              [(ngModel)]="registerData.name"
+              name="name"
+              #nameModel="ngModel"
+              maxlength="20"
+              minlength="3"
+              required
+            />
+          </mat-form-field>
+          <span
+            class="field-error"
+            *ngIf="nameModel.invalid && (nameModel.touched || registerForm.submitted)"
+          >
+            <span *ngIf="nameModel.errors?.['required']">Username is required.</span>
+            <span *ngIf="nameModel.errors?.['minlength']"
+              >Username must be at least 3 characters.</span
+            >
+          </span>
+          <span class="field-error" *ngIf="registerErrors().name">{{ registerErrors().name }}</span>
+        </div>
+
+        <div class="input-group">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              type="email"
+              [(ngModel)]="registerData.email"
+              name="email"
+              #emailModel="ngModel"
+              email
+              maxlength="254"
+              required
+            />
+          </mat-form-field>
+          <span
+            class="field-error"
+            *ngIf="emailModel.invalid && (emailModel.touched || registerForm.submitted)"
+          >
+            <span *ngIf="emailModel.errors?.['required']">Email is required.</span>
+            <span *ngIf="emailModel.errors?.['email']">Invalid email format.</span>
+          </span>
+          <span class="field-error" *ngIf="registerErrors().email">{{
+            registerErrors().email
+          }}</span>
+        </div>
+
+        <div class="input-group">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [type]="showPassword() ? 'text' : 'password'"
+              [(ngModel)]="registerData.password"
+              name="password"
+              #passwordModel="ngModel"
+              minlength="12"
+              maxlength="50"
+              required
+            />
+
+            <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()">
+              <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+          <span
+            class="field-error"
+            *ngIf="passwordModel.invalid && (passwordModel.touched || registerForm.submitted)"
+          >
+            <span *ngIf="passwordModel.errors?.['required']">Password is required.</span>
+            <span *ngIf="passwordModel.errors?.['minlength']"
+              >Password must be at least 12 characters.</span
+            >
+          </span>
+          <span class="field-error" *ngIf="registerErrors().password">{{
+            registerErrors().password
+          }}</span>
+        </div>
+
+        <div class="input-group">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Confirm Password</mat-label>
+            <input
+              matInput
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              [(ngModel)]="registerData.confirmPassword"
+              name="confirmPassword"
+              #confirmPasswordModel="ngModel"
+              required
+            />
+
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="toggleConfirmPasswordVisibility()"
+            >
+              <mat-icon>{{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <span
+            class="field-error"
+            *ngIf="
+              registerData.password !== registerData.confirmPassword &&
+              (confirmPasswordModel.dirty || confirmPasswordModel.touched || registerForm.submitted)
+            "
+          >
+            Passwords do not match.
+          </span>
+        </div>
+
+        <div class="modal-actions">
+          <button mat-button type="button" (click)="showRegisterModal.set(false)">Cancel</button>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="registerForm.invalid || isLoading()"
+          >
+            {{ isLoading() ? 'Please wait...' : 'Done' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

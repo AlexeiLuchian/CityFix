@@ -1,0 +1,83 @@
+
+.main-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: #ffffff;
+  color: #333333;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+  height: 64px;
+  padding: 0 2rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-right: 3rem;
+
+  .brand-icon {
+    color: #2563eb; 
+    margin-right: 8px;
+    transform: scale(1.2);
+  }
+
+  .brand-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+
+.nav-links {
+  display: flex;
+  gap: 0.5rem;
+
+  a {
+    font-weight: 500;
+    color: #64748b;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+  }
+
+  .active-link {
+    color: #2563eb !important;
+    background-color: #eff6ff;
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-dropdown-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 20px;
+  padding: 0 16px;
+  color: #334155;
+
+  &:hover {
+    background-color: #f1f5f9;
+  }
+
+  .user-name {
+    font-weight: 500;
+    font-size: 0.95rem;
+    order: 1;
+  }
+
+  .dropdown-icon {
+    margin-left: 4px;
+    color: #94a3b8;
+    order: 2;
+  }
+}

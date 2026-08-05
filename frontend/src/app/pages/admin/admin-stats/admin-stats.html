@@ -1,0 +1,66 @@
+<div class="stats-wrap">
+  <div class="loading" *ngIf="loading()">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading() && stats() as s">
+    <!-- Summary cards -->
+    <div class="stat-cards">
+      <mat-card class="stat-card">
+        <mat-icon class="stat-ico blue">description</mat-icon>
+        <div>
+          <div class="stat-value">{{ s.totalReports }}</div>
+          <div class="stat-label">Total reports</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-ico green">task_alt</mat-icon>
+        <div>
+          <div class="stat-value">{{ s.resolvedReports }}</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-ico amber">trending_up</mat-icon>
+        <div>
+          <div class="stat-value">{{ s.resolutionRate }}%</div>
+          <div class="stat-label">Resolution rate</div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-ico purple">group</mat-icon>
+        <div>
+          <div class="stat-value">{{ s.totalUsers }}</div>
+          <div class="stat-label">Users</div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <mat-card class="chart-card">
+        <h3>Reports by status</h3>
+        <div class="chart-box" *ngIf="isBrowser">
+          <canvas baseChart [type]="'doughnut'" [data]="statusData()" [options]="donutOptions"></canvas>
+        </div>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <h3>Reports by category</h3>
+        <div class="chart-box" *ngIf="isBrowser">
+          <canvas baseChart [type]="'bar'" [data]="categoryData()" [options]="barOptions"></canvas>
+        </div>
+      </mat-card>
+
+      <mat-card class="chart-card wide">
+        <h3>Reports over time</h3>
+        <div class="chart-box" *ngIf="isBrowser">
+          <canvas baseChart [type]="'line'" [data]="overTimeData()" [options]="lineOptions"></canvas>
+        </div>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

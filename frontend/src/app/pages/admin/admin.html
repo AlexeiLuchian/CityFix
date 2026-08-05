@@ -1,0 +1,70 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1><mat-icon>admin_panel_settings</mat-icon> Admin</h1>
+  </div>
+
+  <mat-tab-group class="admin-tabs" animationDuration="200ms">
+    <mat-tab label="Statistics">
+      <div class="tab-body">
+        <app-admin-stats></app-admin-stats>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Users">
+      <div class="tab-body">
+        <div class="loading" *ngIf="loading()">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
+
+        <mat-card class="users-card" *ngIf="!loading()">
+          <div class="user-row header-row">
+            <span class="col-name">Name</span>
+            <span class="col-email">Email</span>
+            <span class="col-role">Role</span>
+            <span class="col-actions">Actions</span>
+          </div>
+
+          <div class="user-row" *ngFor="let user of users()">
+            <span class="col-name">
+              <span class="avatar">{{ user.name.charAt(0).toUpperCase() }}</span>
+              {{ user.name }}
+              <span class="you-tag" *ngIf="isSelf(user)">you</span>
+            </span>
+
+            <span class="col-email">{{ user.email }}</span>
+
+            <span class="col-role">
+              <span class="role-badge" [class.admin]="user.isAdmin">
+                {{ user.isAdmin ? 'Admin' : 'User' }}
+              </span>
+            </span>
+
+            <span class="col-actions">
+              <button
+                mat-stroked-button
+                class="role-btn"
+                (click)="toggleAdmin(user)"
+                [disabled]="isSelf(user)"
+              >
+                <mat-icon>{{ user.isAdmin ? 'remove_moderator' : 'add_moderator' }}</mat-icon>
+                {{ user.isAdmin ? 'Revoke admin' : 'Make admin' }}
+              </button>
+
+              <button
+                mat-icon-button
+                class="delete-btn"
+                (click)="deleteUser(user)"
+                [disabled]="isSelf(user)"
+                aria-label="Delete user"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </span>
+          </div>
+
+          <p class="no-users" *ngIf="!users().length">No users found.</p>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

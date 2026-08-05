@@ -1,0 +1,169 @@
+.admin-page {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+  font-family: 'Inter', 'Roboto', sans-serif;
+}
+
+.admin-tabs {
+  margin-top: 8px;
+}
+
+.tab-body {
+  padding-top: 20px;
+}
+
+.admin-header {
+  margin-bottom: 8px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0b1f3a;
+    margin: 0;
+
+    mat-icon {
+      color: #1d4ed8;
+    }
+  }
+
+  p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 4px 0 0;
+  }
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.users-card {
+  padding: 8px 16px;
+  border-radius: 16px;
+}
+
+.user-row {
+  display: grid;
+  grid-template-columns: 2fr 2.5fr 1fr 2fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &.header-row {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+  }
+}
+
+.col-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .you-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 1px 6px;
+    border-radius: 8px;
+  }
+}
+
+.col-email {
+  color: #64748b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.role-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #64748b;
+
+  &.admin {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+}
+
+.col-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+
+  .role-btn {
+    font-size: 13px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .delete-btn {
+    color: #dc2626;
+
+    &:disabled {
+      color: #cbd5e1;
+    }
+  }
+}
+
+.no-users {
+  text-align: center;
+  color: #94a3b8;
+  padding: 24px 0;
+}
+
+@media (max-width: 700px) {
+  .user-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+
+    &.header-row {
+      display: none;
+    }
+  }
+
+  .col-actions {
+    justify-content: flex-start;
+  }
+}

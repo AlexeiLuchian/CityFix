@@ -1,0 +1,42 @@
+<div class="about-wrapper">
+  <div class="about-bg-decor"></div>
+  <div class="about-container">
+
+    <div class="header-section">
+      <div class="header-text">
+        <h1>About CityFix</h1>
+        <p>
+          CityFix is a civic reporting platform developed during Summer Practice 2026.
+          It empowers city residents to photograph, document, and track public
+          infrastructure issues - from potholes to broken streetlights - through to resolution.
+        </p>
+      </div>
+
+      <div class="header-image">
+        <img src="/images/about-us/cityfix_image.png" alt="CityFix - Together we make Iași a better city">
+      </div>
+    </div>
+
+    <section class="testimonials-section">
+      <h2 class="section-title">What the Team Says</h2>
+
+      <div class="testimonials-grid">
+        @for (member of team; track member.name) {
+          @if (member.testimonial) {
+            <div class="testimonial-card">
+              <div class="testimonial-author">
+                <img class="testimonial-avatar" [src]="member.photoUrl" [alt]="member.name">
+                <div class="testimonial-author-info">
+                  <div class="testimonial-name">{{ member.name }}</div>
+                  <div class="testimonial-role">{{ member.role }}</div>
+                </div>
+              </div>
+              <p class="testimonial-text">{{ member.testimonial }}</p>
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+  </div>
+</div>

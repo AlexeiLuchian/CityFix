@@ -1,0 +1,6 @@
+@SP2026.WebApi_HostAddress = http://localhost:5232
+
+GET {{SP2026.WebApi_HostAddress}}/api/TestModel
+Accept: application/json
+
+###   

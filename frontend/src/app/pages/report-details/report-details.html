@@ -1,0 +1,470 @@
+<div class="limit-warning-popup" *ngIf="limitWarning">
+  <mat-icon>warning</mat-icon>
+  <span>{{ limitWarning }}</span>
+</div>
+<div class="details-page" *ngIf="!loading && report">
+  <button mat-button class="back-btn" (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon> Back to reports
+  </button>
+
+  <div class="details-grid">
+    <!-- Left: main content -->
+    <mat-card class="main-info">
+      <div class="image-wrapper" (click)="openGallery()" *ngIf="!editing">
+  <img [src]="mainImageUrl" alt="report" />
+
+  <div class="uploading-overlay" *ngIf="isUploadingPhotos">
+    <mat-spinner diameter="36"></mat-spinner>
+    <span>Uploading photos…</span>
+  </div>
+
+  <span class="image-counter" *ngIf="images.length > 1">
+    {{ currentImageIndex + 1 }} / {{ images.length }}
+  </span>
+
+  <button
+    mat-icon-button
+    class="img-nav prev"
+    *ngIf="images.length > 1"
+    (click)="prevMainImage($event)"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    class="img-nav next"
+    *ngIf="images.length > 1"
+    (click)="nextMainImage($event)"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+
+      <!-- Edit form (visible only in edit mode) -->
+      <div class="edit-form" *ngIf="editing">
+  <form #editForm="ngForm">
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <mat-icon matPrefix>title</mat-icon>
+      <input
+        matInput
+        [(ngModel)]="editModel.title"
+        name="editTitle"
+        #editTitle="ngModel"
+        required
+        [maxlength]="LIMITS.reportTitle"
+        (input)="onTitleInput()">
+      <mat-error *ngIf="editTitle.invalid && editTitle.touched">Title is required.</mat-error>
+    </mat-form-field>
+
+    <div class="edit-location">
+      <label class="edit-location-label"><mat-icon>place</mat-icon> Location</label>
+      <app-map-picker
+        [initialLat]="editLat"
+        [initialLng]="editLng"
+        (locationPicked)="onEditLocationPicked($event)" />
+
+      <div class="location-status" [class.picked]="editLocationText() && !resolvingEditAddress()">
+        <mat-icon *ngIf="resolvingEditAddress()">hourglass_empty</mat-icon>
+        <mat-icon *ngIf="!resolvingEditAddress() && editLocationText()">check_circle</mat-icon>
+        <mat-icon *ngIf="!resolvingEditAddress() && !editLocationText()">touch_app</mat-icon>
+
+        <span *ngIf="resolvingEditAddress()">Looking up address…</span>
+        <span *ngIf="!resolvingEditAddress() && editLocationText()">{{ editLocationText() }}</span>
+        <span *ngIf="!resolvingEditAddress() && !editLocationText()">Click anywhere on the map to select the location</span>
+      </div>
+
+      <input type="hidden" name="editLocation" [ngModel]="editLocationText()" required>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Category</mat-label>
+      <mat-icon matPrefix>category</mat-icon>
+      <mat-select [(ngModel)]="editModel.category" name="editCategory" #editCategory="ngModel" required>
+        <mat-option *ngFor="let c of categories" [value]="c.id">
+          <mat-icon class="pill-icon">{{ getCategoryMeta(c.name).icon }}</mat-icon>
+          {{ c.name }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="editCategory.invalid && editCategory.touched">Category is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        rows="5"
+        [(ngModel)]="editModel.description"
+        name="editDescription"
+        #editDescription="ngModel"
+        required
+        [maxlength]="LIMITS.reportDescription"
+        (input)="onDescriptionInput()"></textarea>
+      <mat-error *ngIf="editDescription.invalid && editDescription.touched">Description is required.</mat-error>
+    </mat-form-field>
+
+    <div class="edit-photos" *ngIf="images.length">
+  <label class="field-label">Photos</label>
+  <div class="photo-previews">
+    <div class="photo-preview-item" *ngFor="let img of images">
+      <img [src]="img.path" alt="Report photo">
+
+      <button
+        mat-icon-button
+        class="edit-photo-btn"
+        (click)="editExistingImage(img)"
+        [disabled]="editingImageId === img.id"
+        aria-label="Edit photo">
+        <mat-icon>{{ editingImageId === img.id ? 'hourglass_empty' : 'crop' }}</mat-icon>
+      </button>
+
+      <button
+        mat-icon-button
+        class="remove-btn"
+        (click)="deleteImage(img.id)"
+        aria-label="Delete photo">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
+
+    <div class="edit-actions">
+      <button mat-stroked-button class="cancel-btn" type="button" (click)="cancelEdit()">
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" class="save-btn" type="button" (click)="saveEdit(editForm)">
+        <mat-icon>save</mat-icon>
+        Save changes
+      </button>
+    </div>
+
+  </form>
+</div>
+
+      <!-- Normal read-only view (hidden while editing) -->
+      <mat-card-content *ngIf="!editing">
+        <div class="title-row">
+          <h1>{{ report.title }}</h1>
+        </div>
+
+        <p class="description">
+          {{ report.description }}
+        </p>
+
+        <!-- Comments section -->
+        <div class="comments-section">
+          <h3>
+            <mat-icon>forum</mat-icon>
+            Comments <span class="count" *ngIf="comments.length">({{ comments.length }})</span>
+          </h3>
+
+          <div class="comments-list">
+            <div
+              class="comment"
+              *ngFor="let c of comments"
+              [class.default-comment-row]="isDefaultComment(c.content)"
+            >
+              <div class="comment-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="comment-body">
+                <p class="comment-text" [class.default-comment]="isDefaultComment(c.content)">
+                  {{ isDefaultComment(c.content) ? 'I have this problem too' : c.content }}
+                </p>
+                <span class="comment-date">{{ c.createdAt | date:'yyyy-MM-dd       HH:mm' }}</span>
+              </div>
+
+              <button
+                mat-icon-button
+                class="comment-delete"
+                *ngIf="isAdmin"
+                (click)="deleteComment(c)"
+                aria-label="Delete comment"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <p class="no-comments" *ngIf="!comments.length">
+              <mat-icon>chat_bubble_outline</mat-icon>
+              No comments yet. Be the first to share your thoughts!
+            </p>
+          </div>
+        </div>
+        <!-- /comments-section -->
+      </mat-card-content>
+
+      <!-- Sticky comment bar - stays at the bottom of this card's column while scrolling -->
+      <div class="fixed-comment-bar" *ngIf="!editing">
+  <div class="textarea-wrapper">
+    <mat-icon class="textarea-icon">edit_note</mat-icon>
+    <textarea
+      [(ngModel)]="commentText"
+      placeholder="Share an update or ask a question..."
+      rows="2"
+      cdkTextareaAutosize
+      #autosize="cdkTextareaAutosize"
+      cdkAutosizeMinRows="2"
+      cdkAutosizeMaxRows="4"
+      [maxlength]="LIMITS.commentContent"
+      (input)="onCommentInput()"
+    ></textarea>
+  </div>
+
+  <div class="comment-actions">
+    <button
+      class="quick-report-btn"
+      [class.confirmed]="alreadyConfirmed"
+      (click)="postQuickDuplicate()"
+      [disabled]="duplicating || alreadyConfirmed"
+    >
+      <mat-icon>arrow_upward</mat-icon>
+      <span>{{ alreadyConfirmed ? 'Already confirmed' : (duplicating ? 'Confirming...' : 'I have this problem too') }}</span>
+    </button>
+
+    <button
+      mat-raised-button
+      color="primary"
+      class="post-btn"
+      (click)="postComment()"
+      [disabled]="!commentText.trim() || postingComment"
+    >
+      <mat-icon>send</mat-icon>
+      {{ postingComment ? 'Posting...' : 'Post comment' }}
+    </button>
+  </div>
+</div>
+
+    </mat-card>
+    <!-- /main-info -->
+
+    <!-- Right: owner actions + timeline + details + photo upload -->
+    <div class="side-panel">
+
+      <div class="owner-actions" *ngIf="isOwnReport && !editing">
+        <button
+          mat-raised-button
+          class="edit-btn"
+          (click)="startEdit()">
+          <mat-icon>edit</mat-icon>
+          Edit report
+        </button>
+
+        <button
+          mat-stroked-button
+          class="delete-btn"
+          (click)="deleteReport()"
+          [disabled]="deleting">
+          <mat-icon>delete</mat-icon>
+          {{ deleting ? 'Deleting...' : 'Delete report' }}
+        </button>
+      </div>
+
+      <mat-card class="timeline-card">
+        <h2>Status timeline</h2>
+        <div class="v-timeline">
+          <div
+            class="v-step"
+            *ngFor="let step of statusOrder; let i = index"
+            [ngClass]="'step-' + step.toLowerCase()"
+            [class.done]="isStepDone(step) && getStatusStepIndex(report.status) !== i"
+            [class.current]="getStatusStepIndex(report.status) === i"
+            [class.pending]="getStatusStepIndex(report.status) < i"
+          >
+            <div class="v-dot-col">
+              <div class="v-dot">
+                <mat-icon *ngIf="isStepDone(step) && getStatusStepIndex(report.status) !== i"
+                  >check</mat-icon
+                >
+              </div>
+              <div class="v-line" *ngIf="i < statusOrder.length - 1"></div>
+            </div>
+
+            <div class="v-content">
+              <div class="v-row">
+                <span class="v-label">{{ getStatusMeta(step).label }}</span>
+                <span class="v-date" *ngIf="getStepDate(step) as d">{{ d | date:'yyyy-MM-dd HH:mm' }}</span>
+              </div>
+              <span class="v-sub" *ngIf="getStatusStepIndex(report.status) < i">Pending</span>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="admin-status-card" *ngIf="isAdmin && !editing">
+        <h2><mat-icon>manage_history</mat-icon> Change status</h2>
+        <div class="status-buttons">
+          <button
+            *ngFor="let s of statusOptions"
+            class="status-opt"
+            [ngClass]="'opt-' + s.toLowerCase()"
+            [class.active]="report.status === s"
+            [disabled]="getStatusStepIndex(s) <= getStatusStepIndex(report.status)"
+            (click)="changeStatus(s)"
+          >
+            {{ getStatusMeta(s).label }}
+          </button>
+        </div>
+      </mat-card>
+
+      <mat-card class="info-card">
+        <h2>Details</h2>
+        <div class="info-row">
+          <span class="info-label">Category</span>
+          <span class="chip">
+            <mat-icon>{{ getCategoryMeta(report.category).icon }}</mat-icon>
+            {{ getCategoryMeta(report.category).label }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Location</span>
+          <span class="info-value">{{ report.location | locationAddress }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Reported by</span>
+          <span class="info-value">{{ reporterName || 'Loading...' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Relevance (based on comments)</span>
+          <span class="info-value">{{ comments.length }}</span>
+        </div>
+
+        <button mat-stroked-button class="pdf-btn" (click)="generatePdf()" [disabled]="generatingPdf">
+          <mat-icon>{{ generatingPdf ? 'hourglass_empty' : 'picture_as_pdf' }}</mat-icon>
+          {{ generatingPdf ? 'Generating...' : 'Generate PDF Summary' }}
+        </button>
+
+      </mat-card>
+
+      <mat-card class="upload-card">
+        <h2>Add photos</h2>
+        <p class="hint">Have photos of this issue? Attach them below.</p>
+
+        <div class="photo-previews" *ngIf="previewUrls.length">
+          <div class="photo-preview-item" *ngFor="let url of previewUrls; let i = index">
+            <img [src]="url" alt="Preview" (click)="openPreviewGallery(i)" class="clickable-thumb" />
+
+            <button mat-icon-button class="remove-btn" (click)="removeSelectedPhoto(i)" aria-label="Remove photo">
+              <mat-icon>close</mat-icon>
+            </button>
+
+            <button mat-icon-button class="replace-btn" (click)="replaceInput.click()" aria-label="Replace photo">
+              <mat-icon>autorenew</mat-icon>
+            </button>
+
+            <input
+              #replaceInput
+              type="file"
+              accept="image/jpeg,image/png"
+              hidden
+              (change)="replaceSelectedPhoto(i, $event)">
+          </div>
+        </div>
+
+        <button mat-stroked-button class="choose-photos-btn" (click)="fileInput.click()">
+        <mat-icon>add_a_photo</mat-icon>
+          Choose photos
+        </button>
+
+        <input
+          #fileInput
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          (change)="onFileSelected($event)"
+          hidden
+        />
+
+        <p class="photo-error" *ngIf="photoError">{{ photoError }}</p>
+
+        <button
+          mat-raised-button
+          color="primary"
+          *ngIf="previewUrls.length"
+          class="upload-btn"
+          (click)="uploadSelectedPhotos()"
+          [disabled]="uploadingPhoto"
+        >
+          {{ uploadingPhoto ? 'Uploading...' : 'Upload ' + previewUrls.length + ' photo(s)' }}
+        </button>
+      </mat-card>
+
+    </div> <!-- /side-panel -->
+  </div> <!-- /details-grid -->
+</div> <!-- /details-page -->
+
+<div class="loading-state" *ngIf="loading">
+  <p>Loading report...</p>
+</div>
+
+<div class="not-found-state" *ngIf="!loading && notFound">
+  <mat-icon>error_outline</mat-icon>
+  <p>Report not found.</p>
+  <button mat-button (click)="goBack()">Back to reports</button>
+</div>
+
+<!-- Fullscreen gallery overlay -->
+<div class="gallery-overlay" *ngIf="galleryOpen" (click)="closeGallery()">
+  <div class="gallery-content" (click)="$event.stopPropagation()">
+    <button mat-icon-button class="close-btn" (click)="closeGallery()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="image-row">
+      <button mat-icon-button class="nav-btn" (click)="prevMainImage()" *ngIf="images.length > 1">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <img [src]="mainImageUrl" alt="Report photo" />
+
+      <button mat-icon-button class="nav-btn" (click)="nextMainImage()" *ngIf="images.length > 1">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <p class="counter" *ngIf="images.length > 1">
+      {{ currentImageIndex + 1 }} / {{ images.length }}
+    </p>
+  </div>
+</div>
+
+<!-- Preview fullscreen overlay (for newly selected, not-yet-uploaded photos) -->
+<div class="gallery-overlay" *ngIf="previewGalleryOpen" (click)="closePreviewGallery()">
+  <div class="gallery-content" (click)="$event.stopPropagation()">
+    <button mat-icon-button class="close-btn" (click)="closePreviewGallery()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="image-row">
+      <button mat-icon-button class="nav-btn" (click)="prevPreviewImage()" *ngIf="previewUrls.length > 1">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <img [src]="previewUrls[previewGalleryIndex]" alt="Photo preview" />
+
+      <button mat-icon-button class="nav-btn" (click)="nextPreviewImage()" *ngIf="previewUrls.length > 1">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <p class="counter" *ngIf="previewUrls.length > 1">
+      {{ previewGalleryIndex + 1 }} / {{ previewUrls.length }}
+    </p>
+  </div>
+</div>
+<!-- Custom delete confirmation popup -->
+<div class="confirm-overlay" *ngIf="deleteConfirmOpen" (click)="cancelDelete()">
+  <div class="confirm-box" (click)="$event.stopPropagation()">
+    <mat-icon class="confirm-icon">warning</mat-icon>
+    <p class="confirm-message">{{ deleteConfirmMessage }}</p>
+    <div class="confirm-actions">
+      <button mat-stroked-button (click)="cancelDelete()">Cancel</button>
+      <button mat-raised-button class="confirm-delete-btn" (click)="confirmDelete()">
+        <mat-icon>delete</mat-icon>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>

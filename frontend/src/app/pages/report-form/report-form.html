@@ -1,0 +1,225 @@
+<div class="limit-warning-popup" *ngIf="limitWarning">
+  <mat-icon>warning</mat-icon>
+  <span>{{ limitWarning }}</span>
+</div>
+<div class="form-page">
+  <!-- LEFT: field descriptions -->
+  <aside class="info-panel">
+    <span class="info-badge">CityFix</span>
+    <h1>Report an Issue</h1>
+    <p class="info-intro">
+      Fill in the form on the right to report a problem in your city. Below you'll find a short
+      explanation for each field. We'll take it from there and keep you updated on the status of
+      your report.
+    </p>
+
+    <div class="info-item">
+      <div class="info-icon icon-blue"><mat-icon>title</mat-icon></div>
+      <div>
+        <h3>Title</h3>
+        <p>A short, clear name for the issue (e.g. "Pothole on Main St").</p>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon icon-pink"><mat-icon>place</mat-icon></div>
+      <div>
+        <h3>Location</h3>
+        <p>The address or nearest landmark where the issue was spotted.</p>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon icon-purple"><mat-icon>category</mat-icon></div>
+      <div>
+        <h3>Category</h3>
+        <p>
+          Type of issue: roads, lighting, sanitation, parks, signage or water. Helps route it to the
+          right team.
+        </p>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon icon-teal"><mat-icon>description</mat-icon></div>
+      <div>
+        <h3>Description</h3>
+        <p>Extra details: how long it's been there, how severe it is, who's affected.</p>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon icon-orange"><mat-icon>add_a_photo</mat-icon></div>
+      <div>
+        <h3>Photo</h3>
+        <p>A picture helps the team assess the situation faster. Accepted: JPG/PNG, max 5MB.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: form -->
+  <mat-card class="form-card">
+    <div class="form-header">
+      <h2>New Report</h2>
+      <p>All fields marked required must be filled in.</p>
+    </div>
+
+    <form #reportForm="ngForm" (ngSubmit)="onSubmit(reportForm)">
+      <mat-form-field appearance="outline" class="full-width">
+  <mat-label>Title</mat-label>
+  <mat-icon matPrefix class="field-icon">title</mat-icon>
+  <textarea
+    matInput
+    name="title"
+    [(ngModel)]="model.title"
+    #title="ngModel"
+    required
+    [maxlength]="LIMITS.reportTitle"
+    (keydown)="onTitleKeydown($event)"
+    rows="1"
+    cdkTextareaAutosize
+    #autosize="cdkTextareaAutosize"
+    cdkAutosizeMinRows="1"
+    cdkAutosizeMaxRows="4"
+  ></textarea>
+  <mat-error *ngIf="title.invalid && title.touched">Title is required.</mat-error>
+</mat-form-field>
+
+      <div class="location-group">
+        <div class="location-header">
+          <mat-icon class="field-icon">place</mat-icon>
+          <span>Location</span>
+        </div>
+
+        <app-map-picker (locationPicked)="onLocationPicked($event)" />
+
+        <div class="location-status" [class.picked]="locationAddress() && !resolvingAddress()">
+          <mat-icon *ngIf="resolvingAddress()">hourglass_empty</mat-icon>
+          <mat-icon *ngIf="!resolvingAddress() && locationAddress()">check_circle</mat-icon>
+          <mat-icon *ngIf="!resolvingAddress() && !locationAddress()">touch_app</mat-icon>
+
+          <span *ngIf="resolvingAddress()">Looking up address…</span>
+          <span *ngIf="!resolvingAddress() && locationAddress()">{{ locationAddress() }}</span>
+          <span *ngIf="!resolvingAddress() && !locationAddress()">Click anywhere on the map to select the location</span>
+        </div>
+
+        <input type="hidden" name="location" [ngModel]="locationAddress()" #location="ngModel" required maxLength="255"/>
+        <span class="location-error" *ngIf="location.invalid && location.touched">Please pick a location on the map.</span>
+      </div>
+      <div class="custom-error" *ngIf="location.touched && model.location.length > 150">
+  Location cannot be longer than 150 characters.
+</div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Category</mat-label>
+        <mat-icon matPrefix class="field-icon">category</mat-icon>
+        <mat-select name="category" [(ngModel)]="model.category" #category="ngModel" required>
+          <mat-option *ngFor="let c of categories" [value]="c.id">
+            <mat-icon class="pill-icon">{{ getCategoryMeta(c.name).icon }}</mat-icon>
+            {{ c.name }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="category.invalid && category.touched"> Category is required. </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+  <mat-label>Description</mat-label>
+  <textarea
+    matInput
+    name="description"
+    [(ngModel)]="model.description"
+    #description="ngModel"
+    required
+    [maxlength]="LIMITS.reportDescription"
+    (keydown)="onDescriptionKeydown($event)"
+    rows="4"
+  ></textarea>
+  <mat-error *ngIf="description.invalid && description.touched">
+    Description is required.
+  </mat-error>
+</mat-form-field>
+      <div class="custom-error" *ngIf="description.touched && model.description.length > 255">
+  Description cannot be longer than 255 characters.
+</div>
+
+      <div class="photo-upload-section">
+        <div class="photo-previews" *ngIf="previewUrls.length">
+          <div class="photo-preview-item" *ngFor="let url of previewUrls; let i = index">
+  <img
+  [src]="url"
+  alt="Preview"
+  class="clickable-thumb"
+  (click)="openPreviewGallery(i)">
+
+  <button mat-icon-button class="remove-btn" type="button" (click)="removePhoto(i)" aria-label="Remove photo">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <button mat-icon-button class="replace-btn" type="button" (click)="replaceInput.click()" aria-label="Replace photo">
+    <mat-icon>autorenew</mat-icon>
+  </button>
+
+  <input
+    #replaceInput
+    type="file"
+    accept="image/jpeg,image/png"
+    hidden
+    (change)="replacePhoto(i, $event)">
+</div>
+        </div>
+
+        <button mat-stroked-button type="button" class="upload-btn" (click)="fileInput.click()">
+          <mat-icon>add_a_photo</mat-icon>
+          {{ previewUrls.length ? 'Add more photos' : 'Add photos' }}
+        </button>
+
+        <input
+          #fileInput
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          (change)="onFileSelected($event)"
+          hidden
+        />
+
+        <p class="photo-error" *ngIf="photoError">{{ photoError }}</p>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to reports
+        </button>
+        <button mat-raised-button class="submit-btn" type="submit" [disabled]="submitting">
+          <mat-spinner *ngIf="submitting" diameter="20" class="btn-spinner"></mat-spinner>
+          <mat-icon *ngIf="!submitting">send</mat-icon>
+          {{ submitting ? 'Submitting...' : 'Submit report' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>
+
+<div class="gallery-overlay" *ngIf="previewGalleryOpen" (click)="closePreviewGallery()">
+  <div class="gallery-content" (click)="$event.stopPropagation()">
+    <button mat-icon-button class="close-btn" (click)="closePreviewGallery()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="image-row">
+      <button mat-icon-button class="nav-btn" (click)="prevPreviewImage()" *ngIf="previewUrls.length > 1">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <img [src]="previewUrls[previewGalleryIndex]" alt="Photo preview">
+
+      <button mat-icon-button class="nav-btn" (click)="nextPreviewImage()" *ngIf="previewUrls.length > 1">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <p class="counter" *ngIf="previewUrls.length > 1">
+      {{ previewGalleryIndex + 1 }} / {{ previewUrls.length }}
+    </p>
+  </div>
+</div>

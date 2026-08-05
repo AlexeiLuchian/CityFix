@@ -1,0 +1,379 @@
+$primary-blue: #2563eb;
+$dark-bg: #0f172a;
+$text-light: #f8fafc;
+$text-muted: #94a3b8;
+$form-bg: #f4f7fc;
+
+.landing-layout {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Inter', Roboto, sans-serif;
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+  }
+}
+
+.hero-section {
+  flex: 1.2;
+  background:
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.95)),
+    url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2000&auto=format&fit=crop')
+      center/cover no-repeat;
+  color: $text-light;
+  display: flex;
+  align-items: center;
+  padding: 4rem;
+
+  .hero-content {
+    max-width: 650px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 3rem;
+
+    mat-icon {
+      color: #60a5fa;
+    }
+  }
+
+  .main-title {
+    font-size: 4rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+
+    .highlight {
+      color: $primary-blue;
+    }
+  }
+
+  .description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: $text-muted;
+    margin-bottom: 2rem;
+  }
+
+  .features-list {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .stats-container {
+    display: flex;
+    gap: 1rem;
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      flex: 1;
+      backdrop-filter: blur(10px);
+
+      h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+      }
+
+      p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: $text-muted;
+      }
+    }
+  }
+}
+
+.auth-section {
+  flex: 1;
+  background-color: $form-bg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+
+  .form-container {
+    width: 100%;
+    max-width: 400px;
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .login-form {
+      .input-group {
+        margin-bottom: 1.5rem;
+
+        label {
+          display: block;
+          font-weight: 600;
+          font-size: 0.9rem;
+          color: #334155;
+          margin-bottom: 0.5rem;
+        }
+
+        .password-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .forgot-link {
+            font-size: 0.85rem;
+            color: $primary-blue;
+            text-decoration: none;
+            font-weight: 500;
+
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+        }
+      }
+
+      // Compact design for form fields
+      ::ng-deep .mat-mdc-text-field-wrapper {
+        background-color: white;
+        border-radius: 8px;
+      }
+      ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+
+      .field-error {
+        margin-top: 0;
+        margin-bottom: 0;
+        position: relative;
+      }
+
+      .full-width {
+        width: 100%;
+      }
+
+      .sign-in-btn {
+        height: 48px;
+        font-size: 1rem;
+        border-radius: 8px;
+        background-color: $primary-blue;
+        margin-top: 1rem;
+      }
+
+      ::ng-deep .sign-in-btn:disabled,
+      ::ng-deep .sign-in-btn.mat-mdc-button-disabled {
+        background-color: #a0aec0 !important;
+        color: #ffffff !important;
+        cursor: not-allowed !important;
+        opacity: 1 !important; 
+      }
+
+      .create-account-section {
+        margin-top: 3rem;
+        text-align: center;
+
+        p {
+          color: #64748b;
+          font-size: 0.9rem;
+          margin-bottom: 1rem;
+        }
+
+        button {
+          height: 48px;
+          border-radius: 8px;
+          font-weight: 600;
+          color: #1e293b;
+        }
+      }
+      .error-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background-color: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fca5a5;
+        padding: 10px 14px;
+        border-radius: 4px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+
+        mat-icon {
+          font-size: 20px;
+          height: 20px;
+          width: 20px;
+        }
+      }
+    }
+  }
+}
+.main-wrapper {
+  transition: filter 0.3s ease;
+  display: contents;
+
+  &.blurred {
+    filter: blur(8px);
+    pointer-events: none;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+.modal-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+
+  h2 {
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  .subtitle {
+    color: #64748b;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .error-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #fca5a5;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+
+    mat-icon {
+      font-size: 20px;
+      height: 20px;
+      width: 20px;
+    }
+  }
+
+  .input-group {
+    width: 100%;
+  }
+
+  .full-width {
+    width: 100%;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    border-radius: 8px;
+  }
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    padding-top: 4px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 1rem;
+
+    button {
+      border-radius: 8px;
+      height: 40px;
+      font-weight: 500;
+    }
+  }
+  .success-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0;
+
+    .success-icon {
+      font-size: 64px;
+      height: 64px;
+      width: 64px;
+      color: #10b981;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+    }
+
+    p {
+      color: #64748b;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .login-redirect-btn {
+      height: 48px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+  }
+}
+.field-error {
+  color: #d32f2f;
+  font-size: 0.75rem;
+  display: block;
+  margin-top: -22px;
+  margin-bottom: 20px;
+  padding-left: 14px;
+}

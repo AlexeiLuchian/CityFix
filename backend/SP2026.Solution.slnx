@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/01.ClientApp/" />
+  <Folder Name="/02.Presentation/">
+    <Project Path="SP2026.WebApi/SP2026.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/03.Business/">
+    <Project Path="SP2026.Business/SP2026.Business.csproj" />
+  </Folder>
+  <Folder Name="/04.Infrastructure/">
+    <Project Path="SP2026.Infrastructure/SP2026.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/05.UnitTests/">
+    <Project Path="SP2026.UnitTests/SP2026.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/06.IntegrationTests/">
+    <Project Path="SP2026.IntegrationTests/SP2026.IntegrationTests.csproj" Id="ba5be4ce-e3d1-46c7-96cb-7496512ad511" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+</Solution>

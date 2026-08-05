@@ -1,0 +1,74 @@
+@use '@angular/material' as mat;
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+
+.snackbar-success .mdc-snackbar__surface {
+  background-color: #74c674 !important;
+  border: 1px solid #c8e6c9;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  min-width: 500px !important;
+}
+.snackbar-success .mdc-snackbar__label {
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 18px !important; 
+  height: 50px;
+  width: 100%;
+}
+.snackbar-success .mat-mdc-snack-bar-action {
+  color:#ffffff !important;
+  font-size: 16px !important;
+}
+
+.snackbar-error .mdc-snackbar__surface {
+  background-color: #c62828 !important;
+  border: 1px solid #ffcdd2;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  min-width: 500px !important;
+}
+.snackbar-error .mdc-snackbar__label {
+  color:  #ffffff !important;
+  font-weight: 600;
+  font-size: 18px !important; 
+  height: 50px;
+  width: 100%;
+}
+.snackbar-error .mat-mdc-snack-bar-action {
+  color:  #ffffff !important;
+  font-size: 16px !important;
+}

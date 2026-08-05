@@ -1,0 +1,130 @@
+<div class="dashboard-wrapper">
+  <div class="dashboard-container">
+
+    <div class="welcome-section">
+      <h1>Welcome back, {{ userName }}!</h1>
+      <p>Track your city's public issues or report a new one to help the community.</p>
+    </div>
+
+<!-- Stat cards -->
+    <div class="stats-grid">
+      @for (stat of statCards; track stat.label) {
+        <div class="stat-card">
+          <div class="icon-box" [ngClass]="stat.iconClass">
+            <mat-icon>{{ stat.icon }}</mat-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">{{ stat.label }}</div>
+            <div class="stat-value">{{ stat.value }}</div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Slideshow + Quick actions -->
+    <div class="top-row">
+
+      <div
+        class="photo-card"
+        [class.paused]="isSlideshowPaused"
+        (mouseenter)="stopAutoSlide()"
+        (mouseleave)="startAutoSlide()">
+        <div class="photo-card-header">
+          <span>Latest Report Photos</span>
+          @if (recentReports.length > 0) {
+            <span class="photo-counter">{{ currentSlide + 1 }} / {{ recentReports.length }}</span>
+          }
+        </div>
+
+        @if (imagesLoading) {
+          <div class="photo-loading">
+            <mat-spinner diameter="36"></mat-spinner>
+            <span>Loading recent images...</span>
+          </div>
+        } @else if (recentReports.length === 0) {
+          <div class="photo-empty">
+            <mat-icon>image_not_supported</mat-icon>
+            <span>No reports with photos yet</span>
+          </div>
+        } @else {
+          <div class="photo-viewer">
+            @for (report of recentReports; track report.id; let i = $index) {
+              <img
+                [src]="report.mainImageUrl"
+                [alt]="report.title"
+                class="photo-slide"
+                [class.active]="i === currentSlide"
+                loading="eager"
+                decoding="sync">
+            }
+
+            <button mat-mini-fab class="slide-nav prev" (click)="prevSlide()" aria-label="Previous photo">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button mat-mini-fab class="slide-nav next" (click)="nextSlide()" aria-label="Next photo">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+
+            <div class="slide-dots">
+              @for (report of recentReports; track report.id; let i = $index) {
+                <button
+                  class="dot"
+                  [class.active]="i === currentSlide"
+                  (click)="goToSlide(i)"
+                  [attr.aria-label]="'Go to photo ' + (i + 1)">
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="action-grid">
+        @for (card of actionCards; track card.title) {
+          <a class="action-card" [class.highlighted]="card.highlighted" [routerLink]="card.route">
+            <div class="icon-box" [ngClass]="card.iconClass">
+              <mat-icon>{{ card.icon }}</mat-icon>
+            </div>
+            <div class="action-title">{{ card.title }}</div>
+            <div class="action-description">{{ card.description }}</div>
+          </a>
+        }
+      </div>
+
+    </div>
+
+    <!-- Recent reports (aceleasi rapoarte ale caror poze apar in slideshow) -->
+    <div class="recent-section">
+      <div class="section-header">
+        <h2 class="section-title">Recent Reports</h2>
+        <a routerLink="/reports" class="view-all-link">View all <mat-icon>chevron_right</mat-icon></a>
+      </div>
+
+      @if (!imagesLoading && recentReports.length > 0) {
+        <div class="reports-list">
+          @for (report of recentReports; track report.id) {
+            <a [routerLink]="['/reports', report.id]" class="report-row">
+              <img [src]="report.mainImageUrl" [alt]="report.title" class="report-thumb" loading="eager">
+
+              <div class="report-row-info">
+                <h3>{{ report.title }}</h3>
+                <div class="report-row-location">
+                  <mat-icon>location_on</mat-icon>
+                  <span>{{ report.location | locationAddress }}</span>
+                </div>
+              </div>
+
+              <div class="report-row-meta">
+                <span class="status-badge" [ngClass]="statusInfo(report.status).cssClass">
+                  {{ statusInfo(report.status).label }}
+                </span>
+                <span class="report-row-date">{{ report.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

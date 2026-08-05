@@ -1,0 +1,138 @@
+$text-dark: #0f172a;
+$text-muted: #64748b;
+$card-bg: #ffffff;
+$page-bg: #f3f7fd;
+$border-light: #e2e8f0;
+
+:host {
+  display: block;
+  background: $page-bg;
+  min-height: 100%;
+}
+
+.contact-wrapper {
+  display: block;
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.contact-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.header-section {
+  .header-text {
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: $text-dark;
+      margin: 0 0 0.75rem 0;
+      line-height: 1.2;
+    }
+
+    p {
+      font-size: 1.05rem;
+      color: $text-muted;
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+}
+
+.content-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+// --- Form card ---
+.form-card {
+  position: relative;
+  background-color: $card-bg;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+  padding: 2rem;
+  overflow: hidden;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+
+  // Bordura colorata sus, ca un mic accent de "viata" pe card
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: #1740c8;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .full-width {
+    width: 100%;
+  }
+
+  .half-width {
+    width: 100%;
+  }
+
+  mat-form-field {
+    margin-bottom: 0.25rem;
+  }
+
+  .submit-btn {
+    margin-top: 0.75rem;
+    align-self: flex-start;
+    background: #1740c8;
+    color: white;
+    font-weight: 700;
+    padding: 0 1.9rem;
+    height: 46px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 6px 16px rgba(23, 64, 200, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(23, 64, 200, 0.45);
+    }
+
+    &:disabled {
+      background: #bfdbfe;
+      color: #eff6ff;
+      box-shadow: none;
+    }
+  }
+}
+
+// --- Responsive ---
+@media (max-width: 900px) {
+  .content-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card .form-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,36 @@
+<mat-toolbar class="main-navbar">
+
+  <div class="brand-section" routerLink="/dashboard">
+    <mat-icon class="brand-icon">location_city</mat-icon>
+    <span class="brand-name">CityFix</span>
+  </div>
+
+
+  <nav class="nav-links">
+    <a mat-button routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+    <a mat-button routerLink="/reports" routerLinkActive="active-link">Reports</a>
+    <a mat-button routerLink="/about-us" routerLinkActive="active-link">About Us</a>
+    <a mat-button routerLink="/contact-us" routerLinkActive="active-link">Contact Us</a>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <div class="user-section">
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-dropdown-btn">
+      <!-- mat-icon class="user-avatar">account_circle</mat-icon -->
+      <span class="user-name">{{ userName }}</span>
+      <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" class="custom-user-menu">
+      <button mat-menu-item routerLink="/admin" *ngIf="isAdmin()">
+        <mat-icon>admin_panel_settings</mat-icon>
+        <span>Admin</span>
+      </button>
+      <button mat-menu-item (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>

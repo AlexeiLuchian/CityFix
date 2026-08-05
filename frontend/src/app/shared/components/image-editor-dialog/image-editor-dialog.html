@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>Edit photo</h2>
+
+<mat-dialog-content class="editor-content">
+  <div class="editor-toolbar">
+    <button mat-stroked-button (click)="rotateLeft()">
+      <mat-icon>rotate_left</mat-icon> Rotate left
+    </button>
+    <button mat-stroked-button (click)="rotateRight()">
+      <mat-icon>rotate_right</mat-icon> Rotate right
+    </button>
+  </div>
+
+  <image-cropper
+    [imageFile]="data.file"
+    [maintainAspectRatio]="false"
+    [containWithinAspectRatio]="false"
+    [canvasRotation]="canvasRotation"
+    format="jpeg"
+    [imageQuality]="90"
+    (imageCropped)="onImageCropped($event)"
+  ></image-cropper>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="apply()">
+    <mat-icon>check</mat-icon> Apply
+  </button>
+</mat-dialog-actions>

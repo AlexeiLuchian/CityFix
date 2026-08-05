@@ -1,0 +1,23 @@
+.editor-content {
+  width: 500px;
+  max-width: 90vw;
+}
+
+.editor-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  button {
+    flex: 1;
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+image-cropper {
+  display: block;
+  max-height: 60vh;
+}
